@@ -10,7 +10,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -910,7 +910,7 @@
       }
       .week-grid {
         display: grid;
-        grid-template-columns: repeat(7, 1fr);
+        grid-template-columns: repeat(7, minmax(0, 1fr));
       }
       .day-col {
         border-right: 1px solid var(--gridline);
@@ -925,6 +925,7 @@
       }
       .day-head {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
         gap: 5px;
         margin-bottom: 8px;
@@ -1550,29 +1551,6 @@
         font-family: inherit;
       }
 
-      .session-list {
-        padding: 0 18px 4px;
-      }
-      .session-item {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        align-items: center;
-        padding: 9px 0;
-        border-top: 1px solid var(--gridline);
-        font-size: 13px;
-      }
-      .session-item .txt {
-        color: var(--text-secondary);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .session-item .when {
-        color: var(--text-muted);
-        font-size: 12px;
-        flex-shrink: 0;
-      }
       .session-empty {
         padding: 4px 18px 16px;
         color: var(--text-muted);
@@ -1641,6 +1619,7 @@
         grid-template-columns: 1fr 1fr;
         gap: 16px;
         align-items: stretch;
+        margin-bottom: 28px;
       }
       /* Sem isto, a coluna mais curta deixa um buraco branco ao lado da mais alta
      e a página deixa de ler como uma grelha. O último cartão de cada painel
@@ -1652,7 +1631,7 @@
         min-width: 0;
       }
       /* O cartão estica até à altura da coluna mais alta (Vigia de voos vs.
-         Do teu email; Notas vs. Novo evento aguentam sempre alturas muito
+         Do teu email, por exemplo, aguentam sempre alturas muito
          diferentes). Um retângulo vazio lia-se como coisa partida — por isso
          o texto do estado vazio centra-se dentro do espaço esticado em vez
          de ficar agarrado ao topo com uma sobra em branco por baixo. */
@@ -1708,28 +1687,110 @@
         flex-basis: 100%;
         margin-top: 2px;
       }
-      /* o formulário de evento em três colunas ocupa metade da altura */
-      #event-section .form-grid {
+      /* Janela do evento: abre por cima de onde estiveres. */
+      #evento-dialogo {
+        width: min(480px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        overflow: auto;
+        padding: 18px 20px 20px;
+        background: var(--surface-1);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+        border-radius: var(--r-card);
+        box-shadow: 0 12px 40px rgba(20, 20, 19, 0.2);
+      }
+      #evento-dialogo::backdrop {
+        background: rgba(20, 20, 19, 0.35);
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      .dialogo-topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+      .dialogo-topo h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+      }
+      #evento-dialogo .form-grid {
         grid-template-columns: 1fr 1fr;
       }
-      #event-section .form-field.full {
-        grid-column: span 2;
+      #evento-dialogo .form-field {
+        min-width: 0;
       }
-      #event-section textarea {
+      #evento-dialogo textarea {
         min-height: 44px;
+      }
+      #evento-dialogo .btn-ghost {
+        padding: 0 12px;
+      }
+      .week-nav .btn-novo-evento {
+        margin-left: auto;
+        color: var(--accent-strong);
+        border-color: currentColor;
+      }
+      .day-add {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        align-self: center;
+        border: none;
+        background: transparent;
+        color: var(--accent-strong);
+        border-radius: var(--r-control);
+        font: inherit;
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .day-num + .day-add {
+        margin-left: auto;
+      }
+      .day-add:hover {
+        background: var(--surface-strong);
+      }
+      .day-add:focus-visible,
+      .ver-mais:focus-visible {
+        outline: 2px solid var(--cat-blue);
+        outline-offset: -2px;
+      }
+      /* Listas compridas: cinco à vista, o resto atrás da seta. */
+      .finding[hidden],
+      .item[hidden] {
+        display: none;
+      }
+      .ver-mais {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        min-height: 44px;
+        border: none;
+        background: transparent;
+        color: var(--accent-strong);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .ver-mais:hover {
+        background: var(--page-plane);
+      }
+      .ver-mais svg {
+        width: 16px;
+        height: 16px;
+      }
+      .ver-mais[aria-expanded="true"] svg {
+        transform: rotate(180deg);
       }
       .note-time {
         white-space: nowrap;
       }
-      @media (max-width: 900px) {
-        #event-section .form-grid {
-          grid-template-columns: 1fr;
-        }
-        #event-section .form-field.full {
-          grid-column: span 1;
-        }
-      }
-
       .section-head h2 {
         font-family: var(--font-body);
         font-size: 11.5px;
@@ -1879,7 +1940,10 @@
           flex-basis: 100%;
         }
         body {
-          padding: 20px 12px 64px;
+          /* a margem de segurança tem de vir aqui também: com a app instalada, sem
+             ela o topo fica debaixo da câmara e o fundo debaixo da barra */
+          padding: calc(16px + env(safe-area-inset-top)) 12px
+            calc(88px + env(safe-area-inset-bottom));
         }
         .stat-row,
         .stat-row.cols-4 {
@@ -1904,9 +1968,8 @@
         .stat-tile .label {
           font-size: 11.5px;
         }
-        .stat-tile .sub {
-          white-space: normal;
-          font-size: 11.5px;
+        .stat-tile {
+          min-width: 0;
         }
         .form-grid {
           grid-template-columns: 1fr;
@@ -2068,6 +2131,17 @@
            porque a fila de etiquetas ao lado é irmã dele e não filha. A regra
            que já existia — flex-basis: calc(100% - 60px) — é a certa. */
 
+        .day-add {
+          width: 44px;
+          height: 44px;
+          margin-block: -8px;
+        }
+        /* abaixo de 16px o iPhone faz zoom sozinho ao tocar num campo */
+        #evento-dialogo input,
+        #evento-dialogo textarea {
+          font-size: 16px;
+        }
+
         /* Letra. Estas precisam de bater seletores mais específicos que já
            existem em cima (.stat-tile .sub, .section-head .count, .item .badge,
            .destino-chip .codigos), por isso vão pela especificidade e não a
@@ -2122,6 +2196,200 @@
           padding-block: 5px;
         }
       }
+
+      /* ---- Barra de baixo (só telemóvel) ---- */
+      .barra-baixo {
+        display: none;
+      }
+      .ev-mais summary {
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--accent-strong);
+        padding: 6px 0;
+      }
+      .ev-mais[open] summary {
+        margin-bottom: 6px;
+      }
+      .ev-mais .btn-ghost {
+        margin-top: 12px;
+      }
+
+      @media (max-width: 640px) {
+        .barra-baixo {
+          position: fixed;
+          inset: auto 0 0;
+          z-index: 30;
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          align-items: center;
+          padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+          background: var(--surface-1);
+          border-top: 1px solid var(--border);
+        }
+        .barra-baixo button {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+          min-height: 52px;
+          padding: 0;
+          border: none;
+          background: transparent;
+          color: var(--text-secondary);
+          font: inherit;
+          font-size: 12px;
+          cursor: pointer;
+        }
+        .barra-baixo svg {
+          width: 22px;
+          height: 22px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.6;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .barra-baixo .novo {
+          width: 52px;
+          justify-self: center;
+          border-radius: var(--r-pill);
+          background: var(--accent);
+          color: var(--on-accent);
+        }
+        .barra-baixo button:focus-visible {
+          outline: 2px solid var(--cat-blue);
+          outline-offset: 1px;
+        }
+        .section {
+          scroll-margin-top: calc(12px + env(safe-area-inset-top));
+        }
+        .toast {
+          bottom: calc(76px + env(safe-area-inset-bottom));
+          width: max-content;
+          max-width: calc(100vw - 32px);
+        }
+
+        /* Topo: a procura leva a linha toda; os atalhos são de teclado. */
+        .busca-wrap {
+          flex: 1 0 100%;
+        }
+        .busca-wrap input {
+          width: 100%;
+          min-height: 44px;
+        }
+        .busca-wrap input,
+        .form-field input,
+        .form-field select,
+        .form-field textarea,
+        .todo-edit-input {
+          font-size: 16px; /* menos do que isto e o iPhone faz zoom ao tocar */
+        }
+        .busca-res {
+          width: 100%;
+        }
+        .busca-wrap .busca-dica,
+        .botao-atalhos {
+          display: none;
+        }
+        .atualizado {
+          order: 1;
+          margin-left: auto;
+        }
+
+        /* Agenda: um dia livre é uma linha; os que já passaram vazios saem. */
+        .week-nav {
+          flex-wrap: nowrap;
+        }
+        .week-range {
+          order: 0;
+          flex: 1;
+          text-align: center;
+        }
+        .week-nav .btn-novo-evento,
+        .day-empty,
+        .day-col.is-passado:has(.day-empty) {
+          display: none;
+        }
+        .day-head {
+          align-items: center;
+        }
+        .day-col:has(.day-empty) .day-head {
+          margin-bottom: 0;
+        }
+
+        /* Filtros numa linha que desliza com o dedo. */
+        .filter-row {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+          margin-inline: -12px;
+          padding-inline: 12px;
+        }
+        .filter-row::-webkit-scrollbar {
+          display: none;
+        }
+        .filter-chip {
+          flex-shrink: 0;
+        }
+
+        /* Achados: a etiqueta por cima e o texto na largura toda. */
+        .finding,
+        #email-list .item {
+          position: relative;
+          flex-wrap: wrap;
+          gap: 6px 12px;
+        }
+        .finding .dismiss-btn,
+        #email-list .dismiss-btn {
+          position: absolute;
+          top: 0;
+          right: 0;
+          margin: 0;
+        }
+        .finding-value {
+          margin: 0;
+        }
+        .finding-value:empty {
+          display: none;
+        }
+        .finding-body {
+          flex-basis: 100%;
+        }
+        .finding-value:empty + .finding-body,
+        #email-list .item-body:first-child {
+          padding-right: 34px;
+        }
+        .finding-detail {
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: 2;
+          overflow: hidden;
+        }
+        .note-foot {
+          gap: 10px;
+        }
+
+        /* Janela do evento encostada ao topo, para o teclado não a tapar. */
+        #evento-dialogo {
+          width: calc(100vw - 16px);
+          max-width: none;
+          margin: calc(8px + env(safe-area-inset-top)) auto auto;
+          max-height: calc(
+            100dvh - 16px - env(safe-area-inset-top) -
+              env(safe-area-inset-bottom)
+          );
+          padding: 6px 16px 16px;
+        }
+        #evento-dialogo #evento-hint:not(.is-aviso) {
+          display: none;
+        }
+        .ev-mais summary {
+          padding: 12px 0;
+          font-size: 14px;
+        }
+      }
     </style>
     <script>
       /* Aplica o tema antes do primeiro render para evitar flash de cor.
@@ -2173,7 +2441,7 @@
             Modo escuro
           </button>
           <button
-            class="theme-toggle"
+            class="theme-toggle botao-atalhos"
             type="button"
             onclick="mostrarAtalhos()"
             aria-label="Ver os atalhos de teclado"
@@ -2240,6 +2508,13 @@
           >
             Esta semana
           </button>
+          <button
+            class="quick-btn btn-novo-evento"
+            type="button"
+            onclick="novoEvento()"
+          >
+            + Novo evento
+          </button>
         </div>
         <div class="card">
           <div id="week-skeleton" class="skeleton-list">
@@ -2256,7 +2531,7 @@
             <button
               class="btn-ghost"
               type="button"
-              onclick="irPara('event-section')"
+              onclick="novoEvento()"
             >
               Criar evento
             </button>
@@ -2618,7 +2893,7 @@
         </div>
       </div>
 
-      <div class="grid-2">
+      <div>
         <div class="section" id="notes-section">
           <div class="section-head">
             <h2>Notas</h2>
@@ -2664,107 +2939,6 @@
             <div id="notes-list"></div>
             <div id="notes-empty" class="session-empty" style="display: none">
               Ainda não tens notas.
-            </div>
-          </div>
-        </div>
-        <div class="section" id="event-section">
-          <div class="section-head">
-            <h2>Novo evento</h2>
-            <span class="count" id="evento-status"
-              >vai direto para o teu Google Calendar</span
-            >
-          </div>
-          <div class="card form-card">
-            <p class="form-hint" id="evento-hint">
-              Preenche e o evento é criado no teu Google Calendar. Aparece logo
-              na agenda aqui em cima.
-            </p>
-            <div class="form-grid">
-              <div class="form-field full">
-                <label for="ev-title">Título</label>
-                <input
-                  id="ev-title"
-                  type="text"
-                  placeholder="Ex.: Check-in: La Candela Hostel Madrid"
-                />
-              </div>
-              <div class="form-field">
-                <label for="ev-date">Data</label>
-                <input id="ev-date" type="date" />
-              </div>
-              <div class="form-field">
-                <label for="ev-start">Hora início</label>
-                <input id="ev-start" type="time" value="09:00" />
-              </div>
-              <div class="form-field">
-                <label for="ev-end">Hora fim</label>
-                <input id="ev-end" type="time" value="10:00" />
-              </div>
-              <div class="form-field">
-                <label for="ev-location">Local (opcional)</label>
-                <input id="ev-location" type="text" placeholder="Ex.: Madrid" />
-              </div>
-              <div class="form-field full">
-                <label for="ev-desc">Descrição (opcional)</label>
-                <textarea id="ev-desc" rows="2"></textarea>
-              </div>
-            </div>
-            <div
-              class="form-field"
-              style="
-                flex-direction: row;
-                align-items: center;
-                gap: 8px;
-                margin: 0 0 14px;
-              "
-            >
-              <input
-                id="ev-allday"
-                type="checkbox"
-                style="width: 16px; height: 16px; accent-color: var(--accent)"
-              />
-              <label for="ev-allday" style="cursor: pointer"
-                >Dia inteiro (sem horas)</label
-              >
-            </div>
-            <div class="form-actions">
-              <button
-                class="btn-primary"
-                type="button"
-                id="ev-save-btn"
-                onclick="saveEvent()"
-              >
-                Adicionar ao calendário
-              </button>
-              <button
-                class="btn-ghost"
-                type="button"
-                id="ev-delete-btn"
-                onclick="apagarEvento()"
-                style="display: none"
-              >
-                Eliminar evento
-              </button>
-              <button
-                class="btn-ghost"
-                type="button"
-                onclick="createIcsEvent()"
-              >
-                Descarregar .ics
-              </button>
-              <button
-                class="btn-ghost"
-                type="button"
-                onclick="clearEventForm()"
-              >
-                Limpar
-              </button>
-            </div>
-          </div>
-          <div class="card" style="margin-top: 10px">
-            <div id="session-events" class="session-list"></div>
-            <div id="session-events-empty" class="session-empty">
-              Ainda não criaste nenhum evento nesta sessão.
             </div>
           </div>
         </div>
@@ -3285,6 +3459,117 @@
       </footer>
     </div>
 
+    <nav class="barra-baixo" aria-label="Secções">
+      <button type="button" onclick="irPara('agenda-section')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
+        Agenda
+      </button>
+      <button type="button" onclick="irPara('todos-section')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+        Tarefas
+      </button>
+      <button class="novo" type="button" onclick="novoEvento()" aria-label="Novo evento">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" onclick="irPara('agentes-section')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 21h4"/></svg>
+        Achados
+      </button>
+      <button type="button" onclick="irPara('candidaturas-section')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>
+        Vagas
+      </button>
+    </nav>
+
+    <dialog id="evento-dialogo" aria-labelledby="evento-titulo">
+      <form onsubmit="event.preventDefault(); saveEvent();">
+        <div class="dialogo-topo">
+          <h2 id="evento-titulo">Novo evento</h2>
+          <button
+            class="dismiss-btn"
+            type="button"
+            aria-label="Fechar"
+            title="Fechar"
+            onclick="dialogoEvento.close()"
+          >
+            ×
+          </button>
+        </div>
+        <p class="form-hint" id="evento-hint">
+          Vai direto para o teu Google Calendar.
+        </p>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="ev-title">Título</label>
+            <input id="ev-title" type="text" autocomplete="off" enterkeyhint="done" />
+          </div>
+          <div class="form-field full">
+            <label for="ev-date">Data</label>
+            <input id="ev-date" type="date" />
+          </div>
+          <div class="form-field">
+            <label for="ev-start">Hora início</label>
+            <input id="ev-start" type="time" value="09:00" onchange="acertarFim()" />
+          </div>
+          <div class="form-field">
+            <label for="ev-end">Hora fim</label>
+            <input id="ev-end" type="time" value="10:00" />
+          </div>
+          <div
+            class="form-field full"
+            style="flex-direction: row; align-items: center; gap: 8px"
+          >
+            <input
+              id="ev-allday"
+              type="checkbox"
+              style="width: 16px; height: 16px; accent-color: var(--accent)"
+            />
+            <label for="ev-allday" style="cursor: pointer"
+              >Dia inteiro (sem horas)</label
+            >
+          </div>
+        </div>
+        <details class="ev-mais" id="ev-mais">
+          <summary>Local e descrição</summary>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="ev-location">Local (opcional)</label>
+              <input id="ev-location" type="text" autocomplete="off" />
+            </div>
+            <div class="form-field full">
+              <label for="ev-desc">Descrição (opcional)</label>
+              <textarea id="ev-desc" rows="2"></textarea>
+            </div>
+          </div>
+          <button class="btn-ghost" type="button" onclick="createIcsEvent()">
+            Descarregar .ics
+          </button>
+        </details>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit" id="ev-save-btn">
+            Criar evento
+          </button>
+          <button
+            class="btn-ghost"
+            type="button"
+            id="ev-delete-btn"
+            onclick="apagarEvento()"
+            style="display: none"
+          >
+            Eliminar evento
+          </button>
+          <button
+            class="btn-ghost"
+            type="button"
+            id="ev-limpar-btn"
+            onclick="clearEventForm()"
+          >
+            Limpar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
@@ -3312,6 +3597,9 @@
 
       function showToast(msg, acao) {
         const t = document.getElementById("toast");
+        // com a janela do evento aberta, o que está fora dela fica tapado e não
+        // se pode clicar: o toast tem de ir para dentro
+        (document.querySelector("dialog[open]") || document.body).appendChild(t);
         t.textContent = "";
         t.appendChild(document.createTextNode(msg));
         toastAction = null;
@@ -3338,8 +3626,6 @@
       }
 
       // ---- Eventos (.ics) ----
-      const sessionEvents = [];
-
       function pad(n) {
         return String(n).padStart(2, "0");
       }
@@ -3365,12 +3651,43 @@
         return "ev-" + Date.now() + "-" + Math.random().toString(16).slice(2);
       }
 
+      const dialogoEvento = document.getElementById("evento-dialogo");
+      // Um evento novo a meio fica como rascunho; uma edição largada não, senão
+      // o próximo "novo evento" alterava o antigo.
+      dialogoEvento.addEventListener("close", () => {
+        if (eventoEmEdicao) clearEventForm();
+      });
+
+      // Sem dia: hoje, ou a segunda-feira da semana que estiver à vista.
+      function novoEvento(dia) {
+        const campo = document.getElementById("ev-date");
+        if (dia) campo.value = dia;
+        else if (!campo.value) {
+          const d = weekOffset ? segundaFeira(new Date()) : new Date();
+          d.setDate(d.getDate() + weekOffset * 7);
+          campo.value = diaISO(d);
+        }
+        dialogoEvento.showModal();
+        document.getElementById("ev-title").focus();
+      }
+
+      // Mudar o início para depois do fim empurra o fim uma hora para a frente.
+      function acertarFim() {
+        const ini = document.getElementById("ev-start").value;
+        const fim = document.getElementById("ev-end");
+        if (!ini || fim.value > ini) return;
+        const h = Number(ini.slice(0, 2)) + 1;
+        fim.value = h > 23 ? "23:59" : pad(h) + ini.slice(2);
+      }
+
       function prefillEvent(title, location, desc, date) {
+        clearEventForm();
         document.getElementById("ev-title").value = title || "";
         document.getElementById("ev-location").value = location || "";
         document.getElementById("ev-desc").value = desc || "";
         document.getElementById("ev-date").value = date || "";
-        irPara("event-section");
+        document.getElementById("ev-mais").open = !!(location || desc);
+        dialogoEvento.showModal();
         document.getElementById("ev-date").focus();
       }
 
@@ -3382,6 +3699,7 @@
         document.getElementById("ev-location").value = "";
         document.getElementById("ev-desc").value = "";
         document.getElementById("ev-allday").checked = false;
+        document.getElementById("ev-mais").open = !isSynced();
         sairDaEdicao();
       }
 
@@ -3427,32 +3745,25 @@
         }
 
         const btn = document.getElementById("ev-save-btn");
-        const rotulo = btn.textContent;
+        // guardado já: fechar a janela a meio do pedido limpa o eventoEmEdicao
+        const editava = !!eventoEmEdicao;
         btn.disabled = true;
-        btn.textContent = "A criar…";
+        btn.textContent = editava ? "A guardar…" : "A criar…";
         try {
           await enviar(
             eventoEmEdicao
               ? { action: "updateEvent", id: eventoEmEdicao, ...dados }
               : { action: "addEvent", ...dados },
           );
-          const quando = dados.allDay ? "dia inteiro" : dados.start;
-          const editava = !!eventoEmEdicao;
-          if (!editava) {
-            sessionEvents.unshift({
-              title: dados.title,
-              when: `${dados.date} ${quando}`,
-            });
-            renderSessionEvents();
-          }
           clearEventForm();
+          dialogoEvento.close();
           showToast(
             editava
               ? "Evento atualizado no teu Google Calendar."
               : "Evento criado no teu Google Calendar.",
+            { label: "Ver", onClick: () => irParaEvento(dados.date) },
           );
           await loadNotes();
-          irPara("agenda-section");
         } catch (e) {
           // com a versão nova do Apps Script, os erros dele vêm em JSON. Se nem
           // chegámos a falar com ele, o problema é de ligação ou de autorização.
@@ -3467,7 +3778,7 @@
           // o rótulo depende do modo em que o formulário ficou, não do que era antes
           btn.textContent = eventoEmEdicao
             ? "Guardar alterações"
-            : "Adicionar ao calendário";
+            : "Criar evento";
         }
       }
 
@@ -3549,24 +3860,27 @@
           ? "10:00"
           : (ev.end || "").slice(11, 16);
         document.getElementById("ev-location").value = ev.location || "";
+        document.getElementById("ev-desc").value = ev.description || "";
         document.getElementById("ev-allday").checked = !!ev.allDay;
         document.getElementById("ev-save-btn").textContent =
           "Guardar alterações";
         document.getElementById("ev-delete-btn").style.display = "";
-        document.getElementById("evento-status").textContent =
-          "a editar um evento existente";
-        irPara("event-section");
+        document.getElementById("ev-limpar-btn").style.display = "none";
+        document.getElementById("ev-mais").open = !!(
+          ev.location || ev.description
+        );
+        document.getElementById("evento-titulo").textContent = "Editar evento";
+        dialogoEvento.showModal();
       }
 
       function sairDaEdicao() {
         eventoEmEdicao = null;
         const btn = document.getElementById("ev-save-btn");
-        if (btn) btn.textContent = "Adicionar ao calendário";
+        if (btn) btn.textContent = "Criar evento";
         const del = document.getElementById("ev-delete-btn");
         if (del) del.style.display = "none";
-        const st = document.getElementById("evento-status");
-        if (st && isSynced())
-          st.textContent = "vai direto para o teu Google Calendar";
+        document.getElementById("ev-limpar-btn").style.display = "";
+        document.getElementById("evento-titulo").textContent = "Novo evento";
       }
 
       async function apagarEvento() {
@@ -3577,6 +3891,7 @@
         try {
           const r = await enviar({ action: "deleteEvent", id: id });
           clearEventForm();
+          dialogoEvento.close();
           await loadNotes();
           // o servidor devolve o evento apagado, o que permite oferecer o desfazer
           showToast(
@@ -3716,31 +4031,14 @@
       }
 
       function updateEventStatus() {
-        const status = document.getElementById("evento-status");
         const hint = document.getElementById("evento-hint");
         const btn = document.getElementById("ev-save-btn");
         if (isSynced()) return;
-        status.textContent = "gera um ficheiro .ics";
         hint.textContent =
           "Sem sincronização configurada, o evento não pode ser criado diretamente. Descarrega o convite (.ics) e abre-o para o adicionares ao calendário.";
         btn.style.display = "none";
-      }
-
-      function renderSessionEvents() {
-        const list = document.getElementById("session-events");
-        const empty = document.getElementById("session-events-empty");
-        if (sessionEvents.length === 0) {
-          list.innerHTML = "";
-          empty.style.display = "block";
-          return;
-        }
-        empty.style.display = "none";
-        list.innerHTML = sessionEvents
-          .map(
-            (ev) =>
-              `<div class="session-item"><span class="txt">${escHtml(ev.title)}</span><span class="when">${escHtml(ev.when)}</span></div>`,
-          )
-          .join("");
+        hint.classList.add("is-aviso");
+        document.getElementById("ev-mais").open = true; // o .ics está lá dentro
       }
 
       function createIcsEvent() {
@@ -3805,15 +4103,11 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
-        sessionEvents.unshift({
-          title,
-          when: `${pad(d)}/${pad(m)}/${y} ${pad(sh)}:${pad(sm)}`,
-        });
-        renderSessionEvents();
+        clearEventForm();
+        dialogoEvento.close();
         showToast(
           "Evento .ics descarregado. Abre o ficheiro para o adicionares ao calendário.",
         );
-        clearEventForm();
       }
 
       // ---- Notas ----
@@ -4768,11 +5062,13 @@
             .join("");
 
           colunas.push(`
-        <div class="day-col ${iso === hojeISO ? "is-today" : ""} ${i >= 5 ? "is-weekend" : ""}">
+        <div class="day-col ${iso === hojeISO ? "is-today" : ""} ${i >= 5 ? "is-weekend" : ""} ${iso < hojeISO ? "is-passado" : ""}">
           <div class="day-head">
             <span class="day-name">${DIAS_SEMANA[i]}</span>
             <span class="day-num">${d.getDate()}</span>
             ${tempoDoDia(iso)}
+            <button type="button" class="day-add" onclick="novoEvento('${iso}')" title="Novo evento neste dia"
+                    aria-label="Novo evento a ${d.toLocaleDateString("pt-PT", { day: "numeric", month: "long" })}">+</button>
           </div>
           ${blocos || '<span class="day-empty">livre</span>'}
         </div>`);
@@ -5098,6 +5394,7 @@
       </div>`;
           })
           .join("");
+        encurtarLista(list);
       }
 
       // ---- Tempo na agenda ---------------------------------------------------
@@ -5265,6 +5562,47 @@
           .join("");
       }
 
+      // ---- Listas compridas ----
+      // Mostra os primeiros cinco e esconde o resto atrás de uma seta. Quais
+      // estão abertas fica guardado aqui, para dispensar um item não a fechar.
+      const LISTA_CURTA = 5;
+      const listasAbertas = new Set();
+
+      function encurtarLista(list) {
+        const itens = [...list.children];
+        const aMais = itens.length - LISTA_CURTA;
+        if (aMais <= 0) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ver-mais";
+        const desenhar = () => {
+          const aberta = listasAbertas.has(list.id);
+          itens.forEach((el, i) => (el.hidden = !aberta && i >= LISTA_CURTA));
+          btn.setAttribute("aria-expanded", String(aberta));
+          btn.innerHTML =
+            (aberta ? "Mostrar menos" : `Mostrar mais ${aMais}`) +
+            '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        };
+        btn.addEventListener("click", () => {
+          if (!listasAbertas.delete(list.id)) listasAbertas.add(list.id);
+          desenhar();
+          // ao fechar, a página encolhe por cima do botão: não o perder de vista
+          btn.scrollIntoView({ block: "nearest" });
+        });
+        desenhar();
+        list.appendChild(btn);
+      }
+
+      // O achado pode estar escondido por um filtro ou para lá dos cinco.
+      function irParaAchado(f) {
+        if (f.agent === "candidaturas") setCandidaturaFilter("todas");
+        if (f.agent === "casas") setImobiliarioFilter("todos");
+        const seletor = `[data-finding-id="${f.id}"]`;
+        const el = document.querySelector(seletor);
+        if (el && el.hidden) el.parentElement.querySelector(".ver-mais").click();
+        irPara("agentes-section", seletor);
+      }
+
       // ---- Achados dos agentes ----
       // Os agentes correm no teu Apps Script (não aqui, nem do lado da Claude) e
       // escrevem o que encontram numa folha da tua Sheet. Aqui só se mostra.
@@ -5329,6 +5667,7 @@
       </div>`;
           })
           .join("");
+        encurtarLista(list);
       }
 
       // ---- Candidaturas ----
@@ -5409,6 +5748,7 @@
         <button class="dismiss-btn" type="button" aria-label="Dispensar esta vaga" title="Dispensar" onclick="dismissFinding('${f.id}')">×</button>
       </div>`;
         }).join("");
+        encurtarLista(list);
       }
 
       async function dismissFinding(id) {
@@ -5723,7 +6063,6 @@
       updateNotesStatus();
       updateEventStatus();
       lerFiltroDoUrl();
-      renderSessionEvents();
       // ---- Procura e atalhos ----------------------------------------------
       // Uma caixa que olha para tudo o que está na página: tarefas, notas, achados
       // dos agentes, eventos da agenda e os cartões de referência. Sem servidor
@@ -5798,7 +6137,7 @@
             tipo: "achado",
             texto: f.title,
             ctx: f.detail,
-            ir: () => irPara("agentes-section", `[data-finding-id="${f.id}"]`),
+            ir: () => irParaAchado(f),
           });
         });
         calendarEvents.forEach((ev) => {
@@ -5918,7 +6257,11 @@
           (seletor && document.querySelector(seletor)) ||
           (seccaoId && document.getElementById(seccaoId));
         if (!alvo) return;
-        alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+        // uma secção é mais alta do que o ecrã: centrada, aterrava-se a meio dela
+        alvo.scrollIntoView({
+          behavior: "smooth",
+          block: alvo.classList.contains("section") ? "start" : "center",
+        });
         alvo.classList.remove("is-realce");
         void alvo.offsetWidth; // reinicia a animação
         alvo.classList.add("is-realce");
@@ -5983,6 +6326,7 @@
       // saltava para outro sítio a meio da frase.
       document.addEventListener("keydown", (ev) => {
         if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        if (dialogoEvento.open) return; // o Esc fecha-a sozinho
         const alvo = ev.target;
         const aEscrever =
           alvo &&
@@ -6015,7 +6359,10 @@
           mostrarAtalhos();
         } else if (ev.key === "t") focar("todo-text");
         else if (ev.key === "n") focar("note-text");
-        else if (ev.key === "e") focar("ev-title");
+        else if (ev.key === "e") {
+          ev.preventDefault();
+          novoEvento();
+        }
         else if (ev.key === "r") {
           ev.preventDefault();
           loadNotes();
@@ -6167,6 +6514,7 @@
       </div>`;
           })
           .join("");
+        encurtarLista(list);
       }
 
       // ------------------------------------------------------------------
@@ -6180,7 +6528,6 @@
       const ROTULOS_FORM = {
         "todos-hint": "Nova tarefa",
         "notes-hint": "Nova nota",
-        "evento-hint": "Criar evento",
       };
 
       function prepararFormularios() {
