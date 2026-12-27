@@ -2198,8 +2198,115 @@
       }
 
       /* ---- Barra de baixo (só telemóvel) ---- */
+      /* No computador são separadores no topo; no telemóvel, a barra de baixo. */
       .barra-baixo {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--gridline);
+      }
+      .barra-baixo button {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: none;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font: inherit;
+        font-size: 13.5px;
+        cursor: pointer;
+      }
+      .barra-baixo button[aria-current] {
+        color: var(--accent-strong);
+        border-bottom-color: currentColor;
+        font-weight: 600;
+      }
+      .barra-baixo svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .barra-baixo button:focus-visible,
+      .params summary:focus-visible {
+        outline: 2px solid var(--cat-blue);
+        outline-offset: -2px;
+      }
+      /* no computador a agenda já tem o botão "+ Novo evento" */
+      .barra-baixo .novo {
         display: none;
+      }
+      .ecra-titulo {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 26px;
+        letter-spacing: -0.3px;
+        margin: 0 0 14px;
+      }
+      #sync-error {
+        margin-bottom: 16px;
+      }
+
+      /* ---- Parâmetros de cada agente ---- */
+      .params {
+        margin-bottom: 22px;
+      }
+      .params summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 8px 16px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .params summary::-webkit-details-marker {
+        display: none;
+      }
+      .params-nome {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .params-resumo {
+        flex: 1;
+        text-align: right;
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+      .params summary svg {
+        width: 16px;
+        height: 16px;
+        color: var(--accent-strong);
+      }
+      .params[open] summary svg {
+        transform: rotate(180deg);
+      }
+      .params[open] summary {
+        border-bottom: 1px solid var(--gridline);
+      }
+      .params-corpo {
+        padding: 14px 16px 16px;
+      }
+      .params-corpo .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .params .form-field {
+        min-width: 0;
+      }
+      .params-sub {
+        margin: 14px 16px 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+      .param-dica {
+        font-size: 12px;
+        color: var(--text-muted);
       }
       .ev-mais summary {
         cursor: pointer;
@@ -2216,7 +2323,14 @@
       }
 
       @media (max-width: 640px) {
+        /* nos outros ecrãs a saudação e a procura só empurravam a lista */
+        body:not([data-ecra="inicio"]) .topbar {
+          display: none;
+        }
         .barra-baixo {
+          margin: 0;
+          border-bottom: none;
+          gap: 0;
           position: fixed;
           inset: auto 0 0;
           z-index: 30;
@@ -2235,32 +2349,20 @@
           gap: 2px;
           min-height: 52px;
           padding: 0;
-          border: none;
-          background: transparent;
-          color: var(--text-secondary);
-          font: inherit;
+          border-bottom: none;
           font-size: 12px;
-          cursor: pointer;
         }
         .barra-baixo svg {
           width: 22px;
           height: 22px;
-          fill: none;
-          stroke: currentColor;
-          stroke-width: 1.6;
-          stroke-linecap: round;
-          stroke-linejoin: round;
         }
         .barra-baixo .novo {
+          display: flex;
           width: 52px;
           justify-self: center;
           border-radius: var(--r-pill);
           background: var(--accent);
           color: var(--on-accent);
-        }
-        .barra-baixo button:focus-visible {
-          outline: 2px solid var(--cat-blue);
-          outline-offset: 1px;
         }
         .section {
           scroll-margin-top: calc(12px + env(safe-area-inset-top));
@@ -2452,6 +2554,47 @@
         </div>
       </div>
 
+      <nav class="barra-baixo" aria-label="Ecrãs">
+        <button type="button" data-tab="inicio" onclick="mostrarEcra('inicio'); scrollTo(0, 0);">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9h-5v-6H9v6H4Z"/></svg>
+          Início
+        </button>
+        <button type="button" data-tab="viagens" onclick="mostrarEcra('viagens'); scrollTo(0, 0);">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 18-9-6 17-4-7Z"/><path d="m11 14 10-10"/></svg>
+          Viagens
+        </button>
+        <button class="novo" type="button" onclick="novoEvento()" aria-label="Novo evento">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" data-tab="trabalho" onclick="mostrarEcra('trabalho'); scrollTo(0, 0);">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>
+          Trabalho
+        </button>
+        <button type="button" data-tab="casas" onclick="mostrarEcra('casas'); scrollTo(0, 0);">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/></svg>
+          Casas
+        </button>
+      </nav>
+
+          <div
+            class="alert-bar"
+            id="sync-error"
+            role="alert"
+            style="display: none"
+          >
+            <span id="sync-error-text"
+              >Não consegui ligar à tua Google Sheet.</span
+            >
+            <span style="display: flex; gap: 8px">
+              <button type="button" onclick="loadNotes()">
+                tentar de novo
+              </button>
+              <button type="button" onclick="abrirDiagnostico()">
+                diagnóstico
+              </button>
+            </span>
+          </div>
+      <div class="ecra" data-ecra="inicio">
       <div class="stat-row cols-4">
         <div class="stat-tile">
           <div class="value" id="stat-pendentes"></div>
@@ -2611,24 +2754,6 @@
               tarefa.
             </p>
           </div>
-          <div
-            class="alert-bar"
-            id="sync-error"
-            role="alert"
-            style="display: none"
-          >
-            <span id="sync-error-text"
-              >Não consegui ligar à tua Google Sheet.</span
-            >
-            <span style="display: flex; gap: 8px">
-              <button type="button" onclick="loadNotes()">
-                tentar de novo
-              </button>
-              <button type="button" onclick="abrirDiagnostico()">
-                diagnóstico
-              </button>
-            </span>
-          </div>
           <div class="filter-row" id="todos-filters" style="margin-top: 12px">
             <button
               class="filter-chip is-active"
@@ -2711,9 +2836,9 @@
         </div>
         <div class="section" id="agentes-section">
           <div class="section-head">
-            <h2>Achados dos agentes</h2>
+            <h2>Avisos dos agentes</h2>
             <span class="count" id="agentes-status"
-              >voos, viagens, prazos, transportes e documentos</span
+              >prazos, transportes e documentos</span
             >
           </div>
           <div class="card">
@@ -2733,149 +2858,14 @@
               class="session-empty"
               style="display: none"
             >
-              Nada de novo. Aqui aterra o que os agentes encontram: voos abaixo
-              do costume, pacotes de fim de semana, prazos fiscais a chegar,
-              avarias nas tuas linhas e documentos a caducar. Só escrevem quando
+              Nada de novo. Aqui aterram os prazos fiscais a chegar, as avarias nas tuas linhas e documentos a caducar. Só escrevem quando
               há mesmo alguma coisa.
             </div>
           </div>
         </div>
       </div>
 
-      <div class="section" id="candidaturas-section">
-        <div class="section-head">
-          <h2>Candidaturas</h2>
-          <span class="count" id="candidaturas-status">o agente ainda não correu</span>
-        </div>
-        <div class="filter-row" id="candidaturas-filters">
-          <button class="filter-chip is-active" type="button" data-filter="todas" onclick="setCandidaturaFilter('todas')" aria-pressed="true">Todas <span class="n" id="cf-todas">0</span></button>
-          <button class="filter-chip" type="button" data-filter="lisboa" onclick="setCandidaturaFilter('lisboa')" aria-pressed="false">Lisboa / PT <span class="n" id="cf-lisboa">0</span></button>
-          <button class="filter-chip" type="button" data-filter="remoto-int" onclick="setCandidaturaFilter('remoto-int')" aria-pressed="false">Remoto int. <span class="n" id="cf-remoto-int">0</span></button>
-        </div>
-        <div class="card">
-          <div id="candidaturas-skeleton" class="skeleton-list">
-            <div class="skeleton-row">
-              <span class="sk sk-pill" style="margin-left: 0"></span>
-              <span class="sk sk-line w-60"></span>
-            </div>
-            <div class="skeleton-row">
-              <span class="sk sk-pill" style="margin-left: 0"></span>
-              <span class="sk sk-line w-40"></span>
-            </div>
-          </div>
-          <div id="candidaturas-list"></div>
-          <div id="candidaturas-empty" class="session-empty" style="display: none">
-            Nenhuma vaga nova. O agente procura uma vez por dia, às 9h: vagas
-            remotas internacionais na RemoteOK e, se tiveres posto a chave da
-            Adzuna, vagas de Lisboa e do Porto.
-          </div>
-        </div>
-      </div>
-
-      <div class="section" id="imobiliario-section">
-        <div class="section-head">
-          <h2>Imobiliário</h2>
-          <span class="count" id="imobiliario-status">o agente ainda não correu</span>
-        </div>
-        <div class="filter-row" id="imobiliario-filters">
-          <button class="filter-chip is-active" type="button" data-filter="todos" onclick="setImobiliarioFilter('todos')" aria-pressed="true">Todos <span class="n" id="if-todos">0</span></button>
-          <button class="filter-chip" type="button" data-filter="ate300" onclick="setImobiliarioFilter('ate300')" aria-pressed="false">até 300k <span class="n" id="if-ate300">0</span></button>
-          <button class="filter-chip" type="button" data-filter="mais300" onclick="setImobiliarioFilter('mais300')" aria-pressed="false">300k+ <span class="n" id="if-mais300">0</span></button>
-          <button class="filter-chip" type="button" data-filter="sempreco" onclick="setImobiliarioFilter('sempreco')" aria-pressed="false">sem preço <span class="n" id="if-sempreco">0</span></button>
-        </div>
-        <div class="card">
-          <div id="imobiliario-skeleton" class="skeleton-list">
-            <div class="skeleton-row">
-              <span class="sk sk-pill" style="margin-left: 0"></span>
-              <span class="sk sk-line w-60"></span>
-            </div>
-            <div class="skeleton-row">
-              <span class="sk sk-pill" style="margin-left: 0"></span>
-              <span class="sk sk-line w-40"></span>
-            </div>
-          </div>
-          <div id="imobiliario-list"></div>
-          <div id="imobiliario-empty" class="session-empty" style="display: none">
-            Nenhum anúncio ainda. Isto enche-se a partir das pesquisas que
-            guardares no idealista, no Imovirtual ou no Casa Sapo: eles mandam
-            os anúncios novos por email e o agente lê-os por ti — tu nunca abres
-            esse email, só vês os anúncios aqui.
-          </div>
-        </div>
-      </div>
-
       <div class="grid-2">
-        <div class="section" id="vigia-section">
-          <div class="section-head">
-            <h2>Vigia de voos</h2>
-            <span class="count">
-              <span id="vigia-status">a partir de Lisboa</span>
-              <button
-                class="link-btn"
-                type="button"
-                id="destinos-toggle"
-                aria-expanded="false"
-                aria-controls="destinos-editor"
-                onclick="alternarDestinos()"
-                style="margin-left: 8px"
-              >
-                sítios
-              </button>
-            </span>
-          </div>
-          <div class="card">
-            <div id="destinos-editor" style="display: none">
-              <div class="destinos-lista" id="destinos-lista"></div>
-              <div class="destinos-form">
-                <div class="form-field">
-                  <label for="destino-nome">Sítio</label>
-                  <input
-                    id="destino-nome"
-                    type="text"
-                    list="destinos-sugeridos"
-                    autocomplete="off"
-                    placeholder="Ex.: Roma"
-                    oninput="sugerirCodigos(this.value)"
-                    onkeydown="
-                      if (event.key === 'Enter') {
-                        addDestino();
-                      }
-                    "
-                  />
-                  <datalist id="destinos-sugeridos"></datalist>
-                </div>
-                <div class="form-field">
-                  <label for="destino-iatas">Aeroportos</label>
-                  <input
-                    id="destino-iatas"
-                    type="text"
-                    autocomplete="off"
-                    placeholder="FCO, CIA"
-                    onkeydown="
-                      if (event.key === 'Enter') {
-                        addDestino();
-                      }
-                    "
-                  />
-                </div>
-                <button
-                  class="btn-primary"
-                  type="button"
-                  id="destino-add-btn"
-                  onclick="addDestino()"
-                >
-                  Adicionar
-                </button>
-              </div>
-              <p class="form-hint" id="destinos-hint"></p>
-            </div>
-            <div id="vigia-list"></div>
-            <div id="vigia-empty" class="session-empty" style="display: none">
-              Ainda não há voos com preço para os teus sítios. O agente procura
-              uma vez por dia, às 9h.
-            </div>
-          </div>
-        </div>
         <div class="section" id="email-section">
           <div class="section-head">
             <h2>Do teu email</h2>
@@ -2891,9 +2881,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <div>
         <div class="section" id="notes-section">
           <div class="section-head">
             <h2>Notas</h2>
@@ -3457,29 +3444,275 @@
           Descarregar uma cópia de tudo
         </button>
       </footer>
-    </div>
+      </div>
 
-    <nav class="barra-baixo" aria-label="Secções">
-      <button type="button" onclick="irPara('agenda-section')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
-        Agenda
-      </button>
-      <button type="button" onclick="irPara('todos-section')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
-        Tarefas
-      </button>
-      <button class="novo" type="button" onclick="novoEvento()" aria-label="Novo evento">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
-      <button type="button" onclick="irPara('agentes-section')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 21h4"/></svg>
-        Achados
-      </button>
-      <button type="button" onclick="irPara('candidaturas-section')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>
-        Vagas
-      </button>
-    </nav>
+      <div class="ecra" data-ecra="viagens" hidden>
+        <h1 class="ecra-titulo">Viagens</h1>
+      <details class="card params" id="params-viagens">
+        <summary>
+          <span class="params-nome">Parâmetros</span>
+          <span class="params-resumo" id="resumo-viagens" role="status"></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <h3 class="params-sub">Sítios que o agente vigia</h3>
+            <div id="destinos-editor">
+              <div class="destinos-lista" id="destinos-lista"></div>
+              <div class="destinos-form">
+                <div class="form-field">
+                  <label for="destino-nome">Sítio</label>
+                  <input
+                    id="destino-nome"
+                    type="text"
+                    list="destinos-sugeridos"
+                    autocomplete="off"
+                    placeholder="Ex.: Roma"
+                    oninput="sugerirCodigos(this.value)"
+                    onkeydown="
+                      if (event.key === 'Enter') {
+                        addDestino();
+                      }
+                    "
+                  />
+                  <datalist id="destinos-sugeridos"></datalist>
+                </div>
+                <div class="form-field">
+                  <label for="destino-iatas">Aeroportos</label>
+                  <input
+                    id="destino-iatas"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="FCO, CIA"
+                    onkeydown="
+                      if (event.key === 'Enter') {
+                        addDestino();
+                      }
+                    "
+                  />
+                </div>
+                <button
+                  class="btn-primary"
+                  type="button"
+                  id="destino-add-btn"
+                  onclick="addDestino()"
+                >
+                  Adicionar
+                </button>
+              </div>
+              <p class="form-hint" id="destinos-hint"></p>
+            </div>
+        <div class="params-corpo">
+          <div class="form-grid">
+              <div class="form-field full">
+                <label for="p-viagens-precoMax">Preço máximo (€)</label>
+                <input id="p-viagens-precoMax" data-agente="viagens" data-param="precoMax" autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="Ex.: 60" />
+              </div>
+              <div class="form-field">
+                <label for="p-viagens-de">Partida a partir de</label>
+                <input id="p-viagens-de" data-agente="viagens" data-param="de" autocomplete="off" type="date" />
+              </div>
+              <div class="form-field">
+                <label for="p-viagens-ate">Partida até</label>
+                <input id="p-viagens-ate" data-agente="viagens" data-param="ate" autocomplete="off" type="date" />
+              </div>
+          </div>
+          <p class="form-hint">
+            Escolhe o que aparece aqui, entre o que o agente já trouxe. Aplica-se
+            logo e fica guardado neste dispositivo.
+          </p>
+          <button class="btn-ghost" type="button" onclick="limparParametros('viagens')">
+            Limpar parâmetros
+          </button>
+        </div>
+      </details>
+      <div class="grid-2">
+        <div class="section" id="vigia-section">
+          <div class="section-head">
+            <h2>Vigia de voos</h2>
+            <span class="count">
+              <span id="vigia-status">a partir de Lisboa</span>
+            </span>
+          </div>
+          <div class="card">
+            <div id="vigia-list"></div>
+            <div id="vigia-empty" class="session-empty" style="display: none">
+              Ainda não há voos com preço para os teus sítios. O agente procura
+              uma vez por dia, às 9h.
+            </div>
+          </div>
+        </div>
+        <div class="section" id="viagens-section">
+          <div class="section-head">
+            <h2>Achados de viagem</h2>
+            <span class="count" id="viagens-status"></span>
+          </div>
+          <div class="card">
+            <div id="viagens-list"></div>
+            <div id="viagens-empty" class="session-empty" style="display: none">
+              Nada de novo. Aqui aterram os voos abaixo do costume, os pacotes de
+              fim de semana e as pontes que aí vêm.
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="ecra" data-ecra="trabalho" hidden>
+        <h1 class="ecra-titulo">Trabalho</h1>
+      <details class="card params" id="params-trabalho">
+        <summary>
+          <span class="params-nome">Parâmetros</span>
+          <span class="params-resumo" id="resumo-trabalho" role="status"></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="params-corpo">
+          <div class="form-grid">
+              <div class="form-field full">
+                <label for="p-trabalho-quero">Quero</label>
+                <input id="p-trabalho-quero" data-agente="trabalho" data-param="quero" aria-describedby="d-trabalho-quero" autocomplete="off" type="text" placeholder="Ex.: react, angular, front end" />
+                <span class="param-dica" id="d-trabalho-quero">Separa com vírgulas. Basta bater uma.</span>
+              </div>
+              <div class="form-field full">
+                <label for="p-trabalho-excluir">Não quero</label>
+                <input id="p-trabalho-excluir" data-agente="trabalho" data-param="excluir" aria-describedby="d-trabalho-excluir" autocomplete="off" type="text" placeholder="Ex.: java, sénior, devoteam" />
+                <span class="param-dica" id="d-trabalho-excluir">Palavras do título ou nome da empresa.</span>
+              </div>
+              <div class="form-field full">
+                <label for="p-trabalho-onde">Onde</label>
+                <input id="p-trabalho-onde" data-agente="trabalho" data-param="onde" autocomplete="off" type="text" placeholder="Ex.: Lisboa, remoto" />
+              </div>
+              <div class="form-field full">
+                <label for="p-trabalho-salarioMin">Salário mínimo (mil/ano)</label>
+                <input id="p-trabalho-salarioMin" data-agente="trabalho" data-param="salarioMin" aria-describedby="d-trabalho-salarioMin" autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="Ex.: 35" />
+                <span class="param-dica" id="d-trabalho-salarioMin">As vagas sem salário indicado aparecem na mesma.</span>
+              </div>
+              <div class="form-field full">
+                <label for="p-trabalho-dias">Encontradas</label>
+                <select id="p-trabalho-dias" data-agente="trabalho" data-param="dias">
+                  <option value="">em qualquer altura</option>
+                  <option value="3">nos últimos 3 dias</option>
+                  <option value="7">na última semana</option>
+                  <option value="14">nas últimas 2 semanas</option>
+                  <option value="30">no último mês</option>
+                </select>
+              </div>
+          </div>
+          <p class="form-hint">
+            Escolhe o que aparece aqui, entre o que o agente já trouxe. Aplica-se
+            logo e fica guardado neste dispositivo.
+          </p>
+          <button class="btn-ghost" type="button" onclick="limparParametros('trabalho')">
+            Limpar parâmetros
+          </button>
+        </div>
+      </details>
+      <div class="section" id="candidaturas-section">
+        <div class="section-head">
+          <h2>Candidaturas</h2>
+          <span class="count" id="candidaturas-status">o agente ainda não correu</span>
+        </div>
+        <div class="filter-row" id="candidaturas-filters">
+          <button class="filter-chip is-active" type="button" data-filter="todas" onclick="setCandidaturaFilter('todas')" aria-pressed="true">Todas <span class="n" id="cf-todas">0</span></button>
+          <button class="filter-chip" type="button" data-filter="lisboa" onclick="setCandidaturaFilter('lisboa')" aria-pressed="false">Lisboa / PT <span class="n" id="cf-lisboa">0</span></button>
+          <button class="filter-chip" type="button" data-filter="remoto-int" onclick="setCandidaturaFilter('remoto-int')" aria-pressed="false">Remoto int. <span class="n" id="cf-remoto-int">0</span></button>
+        </div>
+        <div class="card">
+          <div id="candidaturas-skeleton" class="skeleton-list">
+            <div class="skeleton-row">
+              <span class="sk sk-pill" style="margin-left: 0"></span>
+              <span class="sk sk-line w-60"></span>
+            </div>
+            <div class="skeleton-row">
+              <span class="sk sk-pill" style="margin-left: 0"></span>
+              <span class="sk sk-line w-40"></span>
+            </div>
+          </div>
+          <div id="candidaturas-list"></div>
+          <div id="candidaturas-empty" class="session-empty" style="display: none">
+            Nenhuma vaga nova. O agente procura uma vez por dia, às 9h: vagas
+            remotas internacionais na RemoteOK e, se tiveres posto a chave da
+            Adzuna, vagas de Lisboa e do Porto.
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="ecra" data-ecra="casas" hidden>
+        <h1 class="ecra-titulo">Casas</h1>
+      <details class="card params" id="params-casas">
+        <summary>
+          <span class="params-nome">Parâmetros</span>
+          <span class="params-resumo" id="resumo-casas" role="status"></span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="params-corpo">
+          <div class="form-grid">
+              <div class="form-field">
+                <label for="p-casas-precoMax">Preço máximo (€)</label>
+                <input id="p-casas-precoMax" data-agente="casas" data-param="precoMax" autocomplete="off" type="number" inputmode="numeric" min="0" step="1000" placeholder="Ex.: 300000" />
+              </div>
+              <div class="form-field">
+                <label for="p-casas-areaMin">Área mínima (m²)</label>
+                <input id="p-casas-areaMin" data-agente="casas" data-param="areaMin" autocomplete="off" type="number" inputmode="numeric" min="0" placeholder="Ex.: 60" />
+              </div>
+              <div class="form-field full">
+                <label for="p-casas-tipologia">Tipologia</label>
+                <input id="p-casas-tipologia" data-agente="casas" data-param="tipologia" aria-describedby="d-casas-tipologia" autocomplete="off" type="text" placeholder="Ex.: T1, T2" />
+                <span class="param-dica" id="d-casas-tipologia">Preço, área ou tipologia que não se conseguiu ler não exclui o anúncio.</span>
+              </div>
+              <div class="form-field full">
+                <label for="p-casas-zonas">Zonas</label>
+                <input id="p-casas-zonas" data-agente="casas" data-param="zonas" autocomplete="off" type="text" placeholder="Ex.: Arroios, Alvalade" />
+              </div>
+              <div class="form-field full">
+                <label for="p-casas-excluir">Não quero</label>
+                <input id="p-casas-excluir" data-agente="casas" data-param="excluir" autocomplete="off" type="text" placeholder="Ex.: rés do chão, para recuperar" />
+              </div>
+          </div>
+          <p class="form-hint">
+            Escolhe o que aparece aqui, entre o que o agente já trouxe. Aplica-se
+            logo e fica guardado neste dispositivo.
+          </p>
+          <button class="btn-ghost" type="button" onclick="limparParametros('casas')">
+            Limpar parâmetros
+          </button>
+        </div>
+      </details>
+      <div class="section" id="imobiliario-section">
+        <div class="section-head">
+          <h2>Imobiliário</h2>
+          <span class="count" id="imobiliario-status">o agente ainda não correu</span>
+        </div>
+        <div class="filter-row" id="imobiliario-filters">
+          <button class="filter-chip is-active" type="button" data-filter="todos" onclick="setImobiliarioFilter('todos')" aria-pressed="true">Todos <span class="n" id="if-todos">0</span></button>
+          <button class="filter-chip" type="button" data-filter="ate300" onclick="setImobiliarioFilter('ate300')" aria-pressed="false">até 300k <span class="n" id="if-ate300">0</span></button>
+          <button class="filter-chip" type="button" data-filter="mais300" onclick="setImobiliarioFilter('mais300')" aria-pressed="false">300k+ <span class="n" id="if-mais300">0</span></button>
+          <button class="filter-chip" type="button" data-filter="sempreco" onclick="setImobiliarioFilter('sempreco')" aria-pressed="false">sem preço <span class="n" id="if-sempreco">0</span></button>
+        </div>
+        <div class="card">
+          <div id="imobiliario-skeleton" class="skeleton-list">
+            <div class="skeleton-row">
+              <span class="sk sk-pill" style="margin-left: 0"></span>
+              <span class="sk sk-line w-60"></span>
+            </div>
+            <div class="skeleton-row">
+              <span class="sk sk-pill" style="margin-left: 0"></span>
+              <span class="sk sk-line w-40"></span>
+            </div>
+          </div>
+          <div id="imobiliario-list"></div>
+          <div id="imobiliario-empty" class="session-empty" style="display: none">
+            Nenhum anúncio ainda. Isto enche-se a partir das pesquisas que
+            guardares no idealista, no Imovirtual ou no Casa Sapo: eles mandam
+            os anúncios novos por email e o agente lê-os por ti — tu nunca abres
+            esse email, só vês os anúncios aqui.
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+    </div>
 
     <dialog id="evento-dialogo" aria-labelledby="evento-titulo">
       <form onsubmit="event.preventDefault(); saveEvent();">
@@ -4321,6 +4554,7 @@
           applyDismissed();
           renderTodos();
           renderFindings();
+          renderViagens();
           renderCandidaturas();
           renderImobiliario();
           renderEmail();
@@ -4367,6 +4601,7 @@
             detail: f.detail,
             url: f.url,
             value: f.value,
+            iso: String(f.time || ""),
             time: new Date(f.time).toLocaleString("pt-PT", {
               day: "2-digit",
               month: "2-digit",
@@ -4388,6 +4623,7 @@
           applyDismissed();
           renderTodos();
           renderFindings();
+          renderViagens();
           renderCandidaturas();
           renderImobiliario();
           renderEmail();
@@ -4406,6 +4642,7 @@
           applyDismissed();
           renderTodos();
           renderFindings();
+          renderViagens();
           renderCandidaturas();
           renderImobiliario();
           renderEmail();
@@ -5175,21 +5412,6 @@
         Porto: "OPO",
       };
 
-      function alternarDestinos() {
-        const cx = document.getElementById("destinos-editor");
-        const btn = document.getElementById("destinos-toggle");
-        if (!cx || !btn) return;
-        const aberto = cx.style.display !== "none";
-        cx.style.display = aberto ? "none" : "";
-        btn.textContent = aberto ? "sítios" : "fechar";
-        btn.setAttribute("aria-expanded", aberto ? "false" : "true");
-        if (!aberto) {
-          renderDestinos();
-          const n = document.getElementById("destino-nome");
-          if (n) n.focus();
-        }
-      }
-
       function renderDestinos() {
         const lista = document.getElementById("destinos-lista");
         const hint = document.getElementById("destinos-hint");
@@ -5515,8 +5737,12 @@
 
         // só entram voos com preço e sítio a sério: uma linha sem preço não é
         // informação, é ruído a ocupar espaço
-        const comPreco = flightWatch.filter(
+        let comPreco = flightWatch.filter(
           (v) => typeof v.preco === "number" && v.preco > 0,
+        );
+        const escondidos = comPreco.length;
+        comPreco = comPreco.filter((v) =>
+          cumpreViagem(v.preco, v.dataVoo, parametros.viagens),
         );
         status.textContent = comPreco.length
           ? `${comPreco.length} ${comPreco.length === 1 ? "sítio" : "sítios"} com preço, a partir de Lisboa`
@@ -5525,6 +5751,7 @@
         if (!comPreco.length) {
           list.innerHTML = "";
           vazio.style.display = "block";
+          explicarVazio("vigia-empty", escondidos);
           return;
         }
         vazio.style.display = "none";
@@ -5561,6 +5788,174 @@
           })
           .join("");
       }
+
+      // ---- Ecrãs ----
+      // Início, Viagens, Trabalho e Casas. O nome vai no endereço (#casas) para o
+      // "voltar" do telemóvel andar entre ecrãs em vez de sair da app.
+      function mostrarEcra(nome, semHistorico) {
+        const ecras = [...document.querySelectorAll(".ecra")];
+        if (!ecras.some((e) => e.dataset.ecra === nome)) nome = "inicio";
+        if (document.body.dataset.ecra === nome) return;
+        document.body.dataset.ecra = nome;
+        ecras.forEach((e) => (e.hidden = e.dataset.ecra !== nome));
+        document.querySelectorAll("[data-tab]").forEach((b) => {
+          if (b.dataset.tab === nome) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        });
+        scrollTo(0, 0);
+        if (!semHistorico) history.pushState(null, "", "#" + nome);
+      }
+      window.addEventListener("popstate", () =>
+        mostrarEcra(location.hash.slice(1), true),
+      );
+      mostrarEcra(location.hash.slice(1), true);
+
+      // ---- Parâmetros dos agentes ----
+      // Filtram aqui o que o agente já trouxe; não mudam o que ele vai procurar.
+      // shortcut: ficam só neste dispositivo, passar para a Sheet quando o Apps Script os souber ler
+      const ECRA_DO_AGENTE = {
+        voos: "viagens",
+        viagens: "viagens",
+        candidaturas: "trabalho",
+        casas: "casas",
+      };
+      const parametros = { viagens: {}, trabalho: {}, casas: {} };
+      try {
+        Object.assign(
+          parametros,
+          JSON.parse(localStorage.getItem("parametros") || "{}"),
+        );
+      } catch (e) {
+        /* sem armazenamento, começam vazios */
+      }
+
+      const achadosDoEcra = (ecra) =>
+        sessionFindings.filter((f) => ECRA_DO_AGENTE[f.agent] === ecra);
+      const maisRecente = (a, b) => b.iso.localeCompare(a.iso);
+
+      // "Full‑Stack", "full-stack" e "full stack" têm de ser a mesma coisa.
+      const semTracos = (t) => semAcentos(t).replace(/[-\u2010-\u2015]/g, " ");
+
+      // Palavra inteira: tirar "java" não pode levar "javascript" atrás.
+      function temAlguma(texto, lista) {
+        return semTracos(lista)
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .some((t) => {
+            const e = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return new RegExp(`(^|[^a-z0-9])${e}($|[^a-z0-9])`).test(texto);
+          });
+      }
+      const temPalavras = (lista) => /[^\s,]/.test(lista || "");
+
+      // "35–70k €" → 70. Conta o topo do intervalo; sem "k" não se lê.
+      function salarioEmMil(v) {
+        const m = String(v || "").match(/(\d+(?:[.,]\d+)?)\s*k/i);
+        return m ? Number(m[1].replace(",", ".")) : null;
+      }
+
+      function areaDaCasa(texto) {
+        const m = texto.match(/(\d{1,6})(?:[.,]\d+)?\s*(?:m²|m2\b|metros quadrados)/);
+        const n = m ? Number(m[1]) : 0;
+        return n >= 15 && n <= 2000 ? n : null; // fora disto é a varanda ou o lote
+      }
+
+      // Regra de sempre: o que não se conseguiu ler não desqualifica.
+      function cumpreViagem(preco, dia, p) {
+        if (p.precoMax && preco > Number(p.precoMax)) return false;
+        if (dia && p.de && dia < p.de) return false;
+        if (dia && p.ate && dia > p.ate) return false;
+        return true;
+      }
+
+      function cumpre(f) {
+        const ecra = ECRA_DO_AGENTE[f.agent];
+        if (!ecra) return true;
+        const p = parametros[ecra];
+        const texto = semTracos(`${f.title} ${f.detail} ${f.value}`);
+        if (ecra === "viagens") {
+          const dia = (texto.match(/\d{4} \d{2} \d{2}/) || [""])[0];
+          const preco = typeof f.value === "number" ? f.value : 0;
+          return cumpreViagem(preco, dia.replace(/ /g, "-"), p);
+        }
+        if (temPalavras(p.excluir) && temAlguma(texto, p.excluir)) return false;
+        if (ecra === "trabalho") {
+          if (temPalavras(p.quero) && !temAlguma(texto, p.quero)) return false;
+          if (temPalavras(p.onde) && !temAlguma(texto, p.onde)) return false;
+          const k = salarioEmMil(f.value);
+          if (p.salarioMin && k !== null && k < Number(p.salarioMin))
+            return false;
+          if (p.dias && Date.now() - new Date(f.iso) > p.dias * 86400000)
+            return false;
+          return true;
+        }
+        if (p.precoMax && precoDaCasa(f) > Number(p.precoMax)) return false;
+        const area = areaDaCasa(texto);
+        if (p.areaMin && area !== null && area < Number(p.areaMin)) return false;
+        if (
+          temPalavras(p.tipologia) &&
+          /\bt\d\b/.test(texto) &&
+          !temAlguma(texto, p.tipologia)
+        )
+          return false;
+        if (temPalavras(p.zonas) && !temAlguma(texto, p.zonas)) return false;
+        return true;
+      }
+
+      // Uma lista vazia por causa dos filtros não é o mesmo que o agente não ter
+      // trazido nada: diz qual das duas foi.
+      function explicarVazio(id, escondidos) {
+        const el = document.getElementById(id);
+        if (!isSynced()) return;
+        if (el.dataset.original === undefined)
+          el.dataset.original = el.textContent;
+        el.textContent = escondidos
+          ? `Nada cumpre os teus parâmetros (${escondidos} ${escondidos === 1 ? "escondido" : "escondidos"}).`
+          : el.dataset.original;
+      }
+
+      function resumirParametros() {
+        Object.keys(parametros).forEach((ecra) => {
+          const ativos = Object.keys(parametros[ecra]).length;
+          const fora = achadosDoEcra(ecra).filter((f) => !cumpre(f)).length;
+          document.getElementById("resumo-" + ecra).textContent = ativos
+            ? `${ativos} ${ativos === 1 ? "ativo" : "ativos"} · ${fora} fora`
+            : "nenhum ativo";
+        });
+      }
+
+      function aplicarParametros() {
+        try {
+          localStorage.setItem("parametros", JSON.stringify(parametros));
+        } catch (e) {
+          /* valem só enquanto a página estiver aberta */
+        }
+        renderFindings();
+        renderViagens();
+        renderVigia();
+        renderCandidaturas();
+        renderImobiliario();
+      }
+
+      function limparParametros(ecra) {
+        parametros[ecra] = {};
+        document
+          .querySelectorAll(`[data-agente="${ecra}"]`)
+          .forEach((c) => (c.value = ""));
+        aplicarParametros();
+      }
+
+      document.querySelectorAll("[data-param]").forEach((c) => {
+        const { agente, param } = c.dataset;
+        c.value = parametros[agente][param] || "";
+        c.addEventListener("input", () => {
+          const v = c.value.trim();
+          if (v) parametros[agente][param] = v;
+          else delete parametros[agente][param];
+          aplicarParametros();
+        });
+      });
 
       // ---- Listas compridas ----
       // Mostra os primeiros cinco e esconde o resto atrás de uma seta. Quais
@@ -5613,15 +6008,32 @@
       });
 
       function renderFindings() {
-        // os do email têm painel próprio, para não se misturarem com voos baratos
-        const list = document.getElementById("findings-list");
-        const empty = document.getElementById("findings-empty");
-        const status = document.getElementById("agentes-status");
-        if (!list) return;
-
-        // antes de qualquer return antecipado, senão o cartão fica preso no
-        // número anterior quando a lista esvazia
+        // antes de tudo o resto, senão o cartão fica preso no número anterior
+        // quando a lista esvazia
         updateStatsVivos();
+        // os que têm ecrã ou painel próprio não se repetem aqui
+        const avisos = sessionFindings
+          .filter((f) => f.agent !== "email" && !ECRA_DO_AGENTE[f.agent])
+          .sort(maisRecente);
+        desenharAchados("findings", "agentes-status", avisos, "nada de novo");
+      }
+
+      function renderViagens() {
+        const deViagem = achadosDoEcra("viagens");
+        const passam = deViagem.filter(cumpre).sort(maisRecente);
+        desenharAchados(
+          "viagens",
+          "viagens-status",
+          passam,
+          descreverCorrida("voos", "nada de novo"),
+        );
+        explicarVazio("viagens-empty", deViagem.length - passam.length);
+      }
+
+      function desenharAchados(prefixo, statusId, achados, semNada) {
+        const list = document.getElementById(prefixo + "-list");
+        const empty = document.getElementById(prefixo + "-empty");
+        const status = document.getElementById(statusId);
 
         if (!isSynced()) {
           status.textContent = "precisam da sincronização com a tua Sheet";
@@ -5632,23 +6044,11 @@
           return;
         }
 
-        const dosAgentes = sessionFindings.filter(
-          (f) => f.agent !== "email" && f.agent !== "candidaturas" && f.agent !== "casas",
-        );
-        // "por ver" aqui é só o que está neste painel; o cartão lá em cima
-        // conta também o email e as candidaturas, e dizia 6 enquanto isto dizia 3
-        status.textContent = dosAgentes.length
-          ? `${dosAgentes.length} por ver`
-          : descreverCorrida("voos", "nada de novo");
-
-        if (dosAgentes.length === 0) {
-          list.innerHTML = "";
-          empty.style.display = "block";
-          return;
-        }
-        empty.style.display = "none";
-
-        list.innerHTML = dosAgentes
+        status.textContent = achados.length
+          ? `${achados.length} por ver`
+          : semNada;
+        empty.style.display = achados.length ? "none" : "";
+        list.innerHTML = achados
           .map((f) => {
             const valor =
               typeof f.value === "number" ? eur.format(f.value) : f.value || "";
@@ -5692,7 +6092,8 @@
         const status = document.getElementById("candidaturas-status");
         if (!list) return;
 
-        const todas = sessionFindings.filter((f) => f.agent === "candidaturas");
+        const trazidas = achadosDoEcra("trabalho");
+        const todas = trazidas.filter(cumpre).sort(maisRecente);
 
         const counts = {
           todas: todas.length,
@@ -5716,7 +6117,7 @@
 
         if (status)
           status.textContent = todas.length
-            ? `${todas.length} vagas`
+            ? `${todas.length} ${todas.length === 1 ? "vaga" : "vagas"}`
             : descreverCorrida("candidaturas", "sem vagas novas");
 
         const visíveis = candidaturaFilter === "todas"
@@ -5726,6 +6127,7 @@
         if (visíveis.length === 0) {
           list.innerHTML = "";
           if (empty) empty.style.display = "block";
+          explicarVazio("candidaturas-empty", trazidas.length - todas.length);
           return;
         }
         if (empty) empty.style.display = "none";
@@ -5755,6 +6157,7 @@
         const achado = sessionFindings.find((f) => f.id === id);
         sessionFindings = sessionFindings.filter((f) => f.id !== id);
         renderFindings();
+        renderViagens();
         renderCandidaturas();
         renderImobiliario();
         renderEmail();
@@ -6028,10 +6431,12 @@
         const nov = document.getElementById("stat-novidades");
         const novSub = document.getElementById("stat-novidades-sub");
         if (nov) {
-          nov.textContent = String(sessionFindings.length);
+          const novidades = sessionFindings.filter(cumpre);
+          resumirParametros();
+          nov.textContent = String(novidades.length);
           if (novSub) {
-            novSub.textContent = sessionFindings.length
-              ? String(sessionFindings[0].title || "")
+            novSub.textContent = novidades.length
+              ? String(novidades[0].title || "")
               : "nada de novo";
           }
         }
@@ -6131,7 +6536,7 @@
             ir: () => irPara("notes-section", `[data-note-id="${n.id}"]`),
           });
         });
-        sessionFindings.forEach((f) => {
+        sessionFindings.filter(cumpre).forEach((f) => {
           if (!bate(f.title, f.detail)) return;
           out.push({
             tipo: "achado",
@@ -6257,6 +6662,8 @@
           (seletor && document.querySelector(seletor)) ||
           (seccaoId && document.getElementById(seccaoId));
         if (!alvo) return;
+        const ecra = alvo.closest(".ecra");
+        if (ecra) mostrarEcra(ecra.dataset.ecra);
         // uma secção é mais alta do que o ecrã: centrada, aterrava-se a meio dela
         alvo.scrollIntoView({
           behavior: "smooth",
@@ -6346,6 +6753,7 @@
           const el = document.getElementById(id);
           if (!el) return;
           ev.preventDefault();
+          mostrarEcra("inicio");
           el.scrollIntoView({ behavior: "smooth", block: "center" });
           setTimeout(() => el.focus(), 220);
         };
@@ -6441,8 +6849,9 @@
         const status = document.getElementById("imobiliario-status");
         if (!list) return;
 
-        const todos = sessionFindings
-          .filter((f) => f.agent === "casas")
+        const trazidos = achadosDoEcra("casas");
+        const todos = trazidos
+          .filter(cumpre)
           .sort((a, b) => {
             // mais barato primeiro; os sem preço no fim, porque exigem que
             // abras o link para saberes seja o que for
@@ -6490,6 +6899,7 @@
         if (visiveis.length === 0) {
           list.innerHTML = "";
           if (empty) empty.style.display = "block";
+          explicarVazio("imobiliario-empty", trazidos.length - todos.length);
           return;
         }
         if (empty) empty.style.display = "none";
